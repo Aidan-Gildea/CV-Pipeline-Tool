@@ -39,7 +39,15 @@ namespace CoolProject.Controls
             InitializeComponent();
         }
 
-        private void UpdateCurrentImage() => CurrentImage = availableMats.ContainsKey(comboBox1.Text) ? availableMats[comboBox1.Text] : currentImage;
+        // Only switch (and raise ImageChanged) when the selected mat is a different object. Raising it on
+        // every read made ConvertColorSpace's ImageChanged handler read CurrentImage again, forever.
+        private void UpdateCurrentImage()
+        {
+            if (availableMats.TryGetValue(comboBox1.Text, out var mat) && !ReferenceEquals(mat, currentImage))
+            {
+                CurrentImage = mat;
+            }
+        }
         private void imageBox1_Click(object sender, EventArgs e)
         {
             DialogResult result = openFileDialog1.ShowDialog();

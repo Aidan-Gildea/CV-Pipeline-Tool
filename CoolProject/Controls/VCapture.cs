@@ -24,6 +24,7 @@ namespace CoolProject.Controls
         private int exposure => slider1.Value;
 
         private bool isChecked = false;
+        private readonly Mat preview = new();
 
         private void GetImage()
         {
@@ -35,7 +36,7 @@ namespace CoolProject.Controls
             {
                 return;
             }
-            Mat currentFrame = capture.QueryFrame(); // exposure currently not set. 
+            using Mat currentFrame = capture.QueryFrame(); // exposure currently not set. 
             outputBox1.CurrentImage = currentFrame.Clone();
         }
 
@@ -49,8 +50,9 @@ namespace CoolProject.Controls
             {
                 return;
             }
-            Mat currentFrame = capture.QueryFrame(); // exposure currently not set. 
-            imageBox1.Image = currentFrame.Clone();
+            using Mat currentFrame = capture.QueryFrame(); // exposure currently not set. 
+            currentFrame.CopyTo(preview);
+            imageBox1.Image = preview;
 
             if (checkBox1.Checked) 
             {

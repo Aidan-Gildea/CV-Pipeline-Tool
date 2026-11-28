@@ -20,13 +20,14 @@ namespace CoolProject.Controls
             get => currentImage;
             set
             {
-                currentImage?.Dispose();
-                currentImage = value;
-                imageBox1.Image = currentImage;
-                if (availableMats.ContainsKey(textBox1.Text)) 
+                // Other nodes hold this same Mat through availableMats, so it is never disposed or
+                // replaced: each new image is copied into it, and the output takes ownership of value.
+                if (value != null && !ReferenceEquals(value, currentImage))
                 {
-                    availableMats[textBox1.Text] = value;
+                    value.CopyTo(currentImage);
+                    value.Dispose();
                 }
+                imageBox1.Image = currentImage;
                 ImageChanged?.Invoke(this, EventArgs.Empty);
             }
         }

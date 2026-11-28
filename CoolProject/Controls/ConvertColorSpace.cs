@@ -28,6 +28,10 @@ namespace CoolProject.Controls
         private void timer1_Tick(object sender, EventArgs e)
         {
             button1.Enabled = inputBox1.isEnabled;
+            if (button1.Enabled)
+            {
+                Convert(showErrors: false); // live update with the latest input
+            }
         }
 
         private void ConvertColorSpace_Load(object sender, EventArgs e)
@@ -41,13 +45,16 @@ namespace CoolProject.Controls
             }
             comboBox1.SelectedIndex = 1;
             comboBox2.SelectedIndex = 0;
+            timer1.Start();
         }
 
-        private void button1_Click(object sender, EventArgs e)
+        private void button1_Click(object sender, EventArgs e) => Convert(showErrors: true);
+
+        private void Convert(bool showErrors)
         {
             if(comboBox1.SelectedIndex == comboBox2.SelectedIndex)
             {
-                MessageBox.Show("Please select different color spaces for conversion.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                if (showErrors) MessageBox.Show("Please select different color spaces for conversion.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -68,7 +75,7 @@ namespace CoolProject.Controls
             {
                 CvInvoke.CvtColor(inputBox1.CurrentImage, outputBox1.CurrentImage, Emgu.CV.CvEnum.ColorConversion.Bgr2Gray);
             }
-            else
+            else if (showErrors)
             {
                 MessageBox.Show("Unsupported color space conversion.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
